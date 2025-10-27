@@ -1,35 +1,253 @@
 import java.util.Scanner;
 public class PE04_CasconFernando {
     static Scanner sc = new Scanner(System.in);
-    static String optionsVar = "";
-    static int room = 0;
-    static String roomName = "";
+    static String lightsMenu = "";
     static String lights = "";
-    static String livingRoom = "", restroom = "", kitchen = "", room1 = "", room2 = "", room3 = "";
-    static String allLights = "";
+    static String livingRoom = "off", restroom = "off", kitchen = "off", room1 = "off", room2 = "off", room3 = "off";
+    static String allLights = "off";
 
     public static void main(String[] args) {
+        int houseMenu = 0;
+        String temperatureMenu;
+        int tempLivingRoom = 20;
+        int tempRestroom = 20;
+        int tempKitchen = 20;
+        int tempRoom1 = 20;
+        int tempRoom2 = 20;
+        int tempRoom3 = 20;
+        int currentTemperature = 20;
+        int heatingStatus = 1; // 1 encendido, 2 apagado
 
         do {
-            optionsVar = options();
-            switch (optionsVar.toLowerCase()) {
-                case "a":
-                    controlRoom();
-                break;
-                
-                case "b":
-                    allRooms();
+            houseMenu = houseOptions();
+            switch(houseMenu) {
+                case 1:
+                    do {
+                        temperatureMenu = temperatureOptions();
+                        switch (temperatureMenu) {
+                            case "1":
+                                // Encender o apagar calefacción
+                                heatingStatus = temperatureStatus();
+                                if (heatingStatus == 1) {
+                                    System.out.println("Heating turned ON.");
+                                } else {
+                                    System.out.println("Heating turned OFF.");
+                                }
+                            break;
+
+                            case "2":
+                                // Ajustar toda la casa
+                                if (heatingStatus == 2) {
+                                    System.out.println("Heating is OFF. Please turn it ON first.");
+                                } else {
+                                    currentTemperature = updateTemperature(currentTemperature);
+                                    tempLivingRoom = tempRestroom = tempKitchen = tempRoom1 = tempRoom2 = tempRoom3 = currentTemperature;
+                                    System.out.println("All house temperature set to " + currentTemperature + "°C");
+                                }
+                            break;
+
+                            case "3":
+                                // Ajustar una habitación
+                                if (heatingStatus == 2) {
+                                    System.out.println("Heating is OFF. Please turn it ON first.");
+                                } else {
+                                    int selectedRoom = roomChoice();
+                                    switch (selectedRoom) {
+                                        case 1: tempLivingRoom = updateTemperatureRoom(1, tempLivingRoom, tempRestroom, tempKitchen, tempRoom1, tempRoom2, tempRoom3); break;
+                                        case 2: tempRestroom = updateTemperatureRoom(2, tempLivingRoom, tempRestroom, tempKitchen, tempRoom1, tempRoom2, tempRoom3); break;
+                                        case 3: tempKitchen = updateTemperatureRoom(3, tempLivingRoom, tempRestroom, tempKitchen, tempRoom1, tempRoom2, tempRoom3); break;
+                                        case 4: tempRoom1 = updateTemperatureRoom(4, tempLivingRoom, tempRestroom, tempKitchen, tempRoom1, tempRoom2, tempRoom3); break;
+                                        case 5: tempRoom2 = updateTemperatureRoom(5, tempLivingRoom, tempRestroom, tempKitchen, tempRoom1, tempRoom2, tempRoom3); break;
+                                        case 6: tempRoom3 = updateTemperatureRoom(6, tempLivingRoom, tempRestroom, tempKitchen, tempRoom1, tempRoom2, tempRoom3); break;
+                                    }
+                                }
+                            break;
+
+                            case "4":
+                                // Ver temperaturas actuales
+                                System.out.println("Current house temperature: " + currentTemperature + "°C");
+                                System.out.println("Living Room: " + tempLivingRoom + "°C");
+                                System.out.println("Restroom: " + tempRestroom + "°C");
+                                System.out.println("Kitchen: " + tempKitchen + "°C");
+                                System.out.println("Room 1: " + tempRoom1 + "°C");
+                                System.out.println("Room 2: " + tempRoom2 + "°C");
+                                System.out.println("Room 3: " + tempRoom3 + "°C");
+                            break;
+                        }
+                    } while (!temperatureMenu.equalsIgnoreCase("5")); // “Return to main menu”
                 break;
 
-                case "c":
-                    realState();
+                case 2:
+                    System.out.println("Blinds control:");
+                    System.out.println("a. Open all blinds");
+                    System.out.println("b. Close all blinds");
+                    System.out.println("c. Open/close a specific room");
+                    System.out.println("d. Return to main menu");
+                    String blindsMenu;
+                    String blindState = "closed";
+                    do {
+                        blindsMenu = sc.nextLine();
+                        switch (blindsMenu) {
+                            case "a":
+                                blindState = "open";
+                                System.out.println("All blinds opened.");
+                            break;
+                            case "b":
+                                blindState = "closed";
+                                System.out.println("All blinds closed.");
+                            break;
+                            case "c":
+                                int selectedRoom = roomChoice();
+                                System.out.println("Type 'open' or 'close':");
+                                String roomBlind = sc.nextLine();
+                                System.out.println("Blinds in room " + selectedRoom + " set to " + roomBlind + ".");
+                            break;
+                        }
+                    } while (!blindsMenu.equalsIgnoreCase("d"));
+                break;
+
+                case 3:
+                    do {
+                        lightsMenu = options();
+                        switch (lightsMenu.toLowerCase()) {
+                            case "a":
+                                controlRoom();
+                            break;
+                                    
+                            case "b":
+                                allRooms();
+                            break;
+
+                            case "c":
+                                realState();
+                            break;
+                        }
+                    } while (!lightsMenu.equalsIgnoreCase("d"));
+                break;
+            }     
+               
+        } while (houseMenu != 4);
+        sc.close();
+    }
+
+    public static int houseOptions() {
+        int option = 0;
+        System.out.println("Welcome!");
+        System.out.println("Please, choose your desired option");
+        System.out.println("1. Temperature \n2. Blinds \n3. Lights \n4. Exit");
+
+        option = sc.nextInt();
+        sc.nextLine();
+        return option;
+    }
+
+    /*****************************
+    FUNCIONES DE LA CALEFACCION
+    ******************************/
+    public static String temperatureOptions() {
+        System.out.println("Temperature menu:");
+        System.out.println("1. Turn on/off");
+        System.out.println("2. Adjust all the house");
+        System.out.println("3. Adjust a room");
+        System.out.println("4. View current temperature");
+        System.out.println("5. Return to main menu");
+        return sc.nextLine();
+    }
+
+    public static int temperatureStatus() {
+        int status = 0;
+        System.out.println("1. Turn on");
+        System.out.println("2. Turn off");
+
+        status = sc.nextInt();
+        sc.nextLine();
+        return status;
+    }
+
+
+    public static int generalTemperatureMenu() {
+        int option;
+
+        System.out.println("1. Increase by 1.");
+        System.out.println("2. Increase by 2");
+        System.out.println("3. Decrease by 1");
+        System.out.println("4. Decrease by 2.");
+        System.out.println("5. Insert temperature");
+
+        option = sc.nextInt();
+        sc.nextLine();
+        return option;
+    }
+
+    public static int updateTemperature(int currentTemperature) {
+        int option = generalTemperatureMenu();
+
+        switch (option) {
+            case 1: currentTemperature += 1;
+            break;
+            case 2: currentTemperature += 2;
+            break;
+            case 3: currentTemperature -= 1;
+            break;
+            case 4: currentTemperature -= 2;
+            break;
+            case 5: 
+            System.out.println("Insert temperature:");
+            currentTemperature = sc.nextInt();
+            sc.nextLine();
+        }
+        return currentTemperature;
+    }
+
+    public static int updateTemperatureRoom(int room, int tempLivingRoom, int tempRestroom, int tempKitchen, int tempRoom1, int tempRoom2, int tempRoom3) {
+        int currentTemp = 0;
+        String roomName = "";
+
+        switch (room) {
+            case 1: 
+                currentTemp = tempLivingRoom; 
+                roomName = "Living Room"; 
+            break;
+            case 2: 
+                currentTemp = tempRestroom; 
+                roomName = "Restroom"; 
+            break;
+            case 3: 
+                currentTemp = tempKitchen; 
+                roomName = "Kitchen"; 
+            break;
+            case 4: 
+                currentTemp = tempRoom1; 
+                roomName = "Room 1"; 
+            break;
+            case 5: 
+                currentTemp = tempRoom2; 
+                roomName = "Room 2"; 
+            break;
+            case 6: 
+                currentTemp = tempRoom3; 
+                roomName = "Room 3"; 
+            break;
+        }
+
+        int option = generalTemperatureMenu();
+
+            switch (option) {
+                case 1: currentTemp += 1; break;
+                case 2: currentTemp += 2; break;
+                case 3: currentTemp -= 1; break;
+                case 4: currentTemp -= 2; break;
+                case 5:
+                    System.out.println("Insert temperature for " + roomName + ":");
+                    currentTemp = sc.nextInt();
+                    sc.nextLine();
                 break;
             }
 
-        } while (!optionsVar.equalsIgnoreCase("d"));
+            System.out.println(roomName + " temperature is now " + currentTemp + "°C");
+            return currentTemp;
+        }
 
-        sc.close();
-    }
 
     /**************************
     FUNCIONES DE LAS LUCES
@@ -59,12 +277,12 @@ public class PE04_CasconFernando {
 
     //funcion para decidir si las luces se encienden o apagan
     public static String chooseLights() {
-        String input;
+        String lightState;
         do {
             System.out.println("ii. Manual - turn on or turn off (on/off): ");
-            input = sc.nextLine();
-        } while (!input.equalsIgnoreCase("on") && !input.equalsIgnoreCase("off"));
-        return input;
+            lightState = sc.nextLine();
+        } while (!lightState.equalsIgnoreCase("on") && !lightState.equalsIgnoreCase("off"));
+        return lightState;
     }
     
     //funcion que devuelve el estado actual de las luces
@@ -98,7 +316,7 @@ public class PE04_CasconFernando {
     public static void allRooms() {
         System.out.println("ii. Manual - turn on or turn off (on/off): ");
         allLights = sc.nextLine();
-        System.out.println("All the rooms " + allLights + " correctly.");
+        System.out.println("All rooms turned " + allLights + " correctly.");
 
         livingRoom = allLights;
         restroom = allLights;
@@ -110,9 +328,9 @@ public class PE04_CasconFernando {
     }
 
     public static void realState() {
-        System.out.println("Living room " + livingRoom);
-        System.out.println("Kitchen " + kitchen);
-        System.out.println("Restroom " + restroom);
-        System.out.println("Room 1 " + room1 + " Room 2 " + room2 + " Room 3 " + room3);
+        System.out.println("Living room: " + livingRoom);
+        System.out.println("Kitchen: " + kitchen);
+        System.out.println("Restroom: " + restroom);
+        System.out.println("Room 1: " + room1 + " ,Room 2: " + room2 + " ,Room 3: " + room3);
     }
 }
